@@ -1,24 +1,51 @@
 <!doctype html>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Researchly • ORCID</title>
-<style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto;max-width:520px;margin:12vh auto;padding:24px;}</style>
-<h3>Opening Researchly…</h3>
-<p>If nothing happens in a couple of seconds, tap the button below.</p>
-<script>
-  const qs = window.location.search || "";            // keeps ?code=...&state=...
-  window.location.replace("researchly://oauth" + qs); // deep-link into the app
-  setTimeout(() => {
-    const a = document.createElement("a");
-    a.href = "researchly://oauth" + qs;
-    a.textContent = "Open in Researchly";
-    a.style.display = "inline-block";
-    a.style.marginTop = "12px";
-    a.style.padding = "10px 14px";
-    a.style.borderRadius = "12px";
-    a.style.background = "#0b64d9";
-    a.style.color = "white";
-    a.style.textDecoration = "none";
-    document.body.appendChild(a);
-  }, 700);
-</script>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Researchly • ORCID</title>
+    <style>
+      body{font-family:system-ui,-apple-system,Segoe UI,Roboto;max-width:520px;margin:12vh auto;padding:24px;}
+      a.btn{display:inline-block;margin-top:12px;padding:10px 14px;border-radius:12px;background:#0b64d9;color:#fff;text-decoration:none}
+      pre{white-space:pre-wrap}
+    </style>
+  </head>
+  <body>
+    <h3>Opening Researchly…</h3>
+    <p>If nothing happens in a couple of seconds, tap the button below.</p>
+    <div id="debug" style="margin-top:12px;color:#555"></div>
+    <script>
+      (function () {
+        var qs = location.search || ""; // "?code=...&state=..." (if ORCID sent it)
+        var params = new URLSearchParams(qs);
+        var code = params.get('code');
+        var state = params.get('state');
+
+        if (!code) {
+          // Don't bounce without a code—show visible debug so you can diagnose
+          document.getElementById('debug').innerHTML =
+            '<p><strong>No <code>?code=</code> found.</strong></p>' +
+            '<p>Full URL:</p><pre>' + location.href.replace(/</g,'&lt;') + '</pre>' +
+            '<p>Check your ORCID redirect URI matches exactly:</p>' +
+            '<pre>https://researchly-bridge.vercel.app/orcid/</pre>';
+          return;
+        }
+
+        var deeplink = 'researchly://oauth?code=' + encodeURIComponent(code)
+                     + (state ? '&state=' + encodeURIComponent(state) : '');
+
+        // Replace so the back swipe doesn't land here
+        location.replace(deeplink);
+
+        // Fallback button if the auto deeplink is blocked
+        setTimeout(function () {
+          var a = document.createElement('a');
+          a.href = deeplink;
+          a.textContent = 'Open in Researchly';
+          a.className = 'btn';
+          document.body.appendChild(a);
+        }, 700);
+      })();
+    </script>
+  </body>
+</html>
